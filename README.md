@@ -31,3 +31,9 @@ To check the semi-reducibility of all multi-boundary island files in the same di
 ```bash
 bash testall.sh <multi-boundary-island-directory> <log-output-directory>
 ```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for a history of
+notable changes to the source code.
+

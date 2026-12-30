@@ -190,14 +190,45 @@ struct MultiBoundaryIsland {
             }
             if (deletion.size() >= 3) return true;
         }
-        for (int e = 0; e < edge_size; e++) {
+        int sum_ring_size   = std::accumulate(ring_sizes.begin(), ring_sizes.end(), 0);
+        auto both_ends_deg3 = [&](int e) -> bool {
+            return std::all_of(EtoEE[e].begin(), EtoEE[e].end(), [&](auto fg) {
+                auto [f, g] = fg;
+                return (f < sum_ring_size || sum_ring_size + pendant_edge_size < f) &&
+                       (g < sum_ring_size || sum_ring_size + pendant_edge_size < g);
+            });
+        };
+        auto is_deg3_inside = [&](int e, int e_incident) -> bool {
+            return std::all_of(EtoEE[e].begin(), EtoEE[e].end(), [&](auto fg) {
+                auto [f, g] = fg;
+                return (f > sum_ring_size + pendant_edge_size &&
+                        g > sum_ring_size + pendant_edge_size) ||
+                       (f == e_incident || g == e_incident);
+            });
+        };
+        for (int e = sum_ring_size + pendant_edge_size; e < edge_size; e++) {
+            assert(EtoEE[e].size() == 2);
             set<int> deletion;
             for (auto f : EtoF[e]) {
                 for (auto g : inner_faces[f]) {
                     if (!boolExists[g]) deletion.insert(g);
                 }
             }
-            if (deletion.size() == 4) return true;
+            if (deletion.size() == 4) {
+                if (both_ends_deg3(e)) {
+                    if (!boolExists[EtoEE[e][0].first] && !boolExists[EtoEE[e][1].first] &&
+                        !is_deg3_inside(EtoEE[e][0].second, e) &&
+                        !is_deg3_inside(EtoEE[e][1].second, e)) {
+                        continue;
+                    }
+                    if (!boolExists[EtoEE[e][0].second] && !boolExists[EtoEE[e][1].second] &&
+                        !is_deg3_inside(EtoEE[e][0].first, e) &&
+                        !is_deg3_inside(EtoEE[e][1].first, e)) {
+                        continue;
+                    }
+                }
+                return true;
+            }
         }
         return false;
     }
